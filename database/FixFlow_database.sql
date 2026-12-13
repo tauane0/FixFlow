@@ -18,6 +18,39 @@ USE `system_training`;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `usuarios`
+--
+
+DROP TABLE IF EXISTS `usuarios`;
+CREATE TABLE `usuarios` (
+  `id_usuario` int(11) NOT NULL AUTO_INCREMENT,
+  `nome` varchar(120) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `senha_hash` varchar(255) NOT NULL,
+  `perfil` enum('admin','funcionario') NOT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT 1,
+  `session_version` int(10) unsigned NOT NULL DEFAULT 0,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_usuario`),
+  UNIQUE KEY `uq_usuarios_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `fixflow_sessions`
+--
+
+DROP TABLE IF EXISTS `fixflow_sessions`;
+CREATE TABLE `fixflow_sessions` (
+  `sid` varbinary(255) NOT NULL COMMENT 'Identificador da sessão do express-session',
+  `sess` longtext NOT NULL COMMENT 'Dados serializados da sessão',
+  `expires_at` bigint(20) NOT NULL COMMENT 'Expiração em milissegundos desde Unix epoch',
+  `revoked` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Marca persistente de revogação',
+  PRIMARY KEY (`sid`),
+  KEY `idx_fixflow_sessions_revoked_expires` (`revoked`, `expires_at`),
+  CONSTRAINT `chk_fixflow_sessions_json` CHECK (json_valid(`sess`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
 -- Table structure for table `clientes`
 --
 
@@ -167,7 +200,7 @@ CREATE TABLE `ordens_servico` (
   CONSTRAINT `fk_os_equipamento` FOREIGN KEY (`id_equipamento`) REFERENCES `equipamentos` (`id_equipamento`) ON UPDATE CASCADE,
   CONSTRAINT `fk_os_tecnico` FOREIGN KEY (`id_tecnico`) REFERENCES `tecnicos` (`id_tecnico`) ON UPDATE CASCADE,
   CONSTRAINT `chk_os_valor` CHECK (`valor_estimado` >= 0),
-  CONSTRAINT `chk_os_status` CHECK (`status` in ('Aberta','Concluída','Em diagnóstico'))
+  CONSTRAINT `chk_os_status` CHECK (`status` in ('Aberta','Concluída','Em diagnóstico','Cancelada'))
 ) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -180,6 +213,19 @@ LOCK TABLES `ordens_servico` WRITE;
 INSERT INTO `ordens_servico` VALUES (13,7,1,'Notebook lento','Excesso de programas iniciando com o sistema',NULL,'Em diagnóstico',150.00,'2026-11-29 15:23:36',NULL),(14,8,2,'Computador não conecta à internet',NULL,NULL,'Aberta',120.00,'2026-11-29 15:23:36',NULL),(15,9,3,'Tela apresentando falhas','Possível problema no display',NULL,'Em diagnóstico',350.00,'2026-11-29 15:23:36',NULL),(16,10,4,'Celular não carrega','Conector de carga com desgaste','Substituição do conector','Concluída',200.00,'2026-11-29 15:23:36',NULL);
 /*!40000 ALTER TABLE `ordens_servico` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `idempotencia_ordem`
+--
+
+DROP TABLE IF EXISTS `idempotencia_ordem`;
+CREATE TABLE `idempotencia_ordem` (
+  `chave` varbinary(128) NOT NULL,
+  `fingerprint` binary(32) NOT NULL,
+  `id_os` int(11) DEFAULT NULL,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`chave`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Table structure for table `servicos`

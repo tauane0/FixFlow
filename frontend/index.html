@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>FixFlow | Ordens de serviço</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/authClient.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="FixFlow, início">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span><strong>FixFlow</strong><small>Assistência técnica</small></span>
+    </a>
+    <div id="user-bar" class="user-bar" hidden>
+      <span id="user-label"></span>
+      <span id="user-profile" class="profile-badge"></span>
+      <button id="logout-button" class="button button-quiet button-small" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main id="startup-panel" class="login-panel">
+    <div class="panel form-panel"><p class="eyebrow">FIXFLOW</p><p role="status">Verificando sessão…</p></div>
+  </main>
+
+  <main id="login-panel" class="login-panel" hidden>
+    <div class="panel form-panel">
+      <p class="eyebrow">ACESSO SEGURO</p><h1>Entrar no FixFlow</h1>
+      <p id="login-notice" class="notice" role="alert" hidden></p>
+      <form id="login-form" class="form-grid">
+        <label class="field field-wide"><span>E-mail</span><input name="email" type="email" autocomplete="username" maxlength="120" required></label>
+        <label class="field field-wide"><span>Senha</span><input name="senha" type="password" autocomplete="current-password" maxlength="256" required></label>
+        <div class="form-actions field-wide"><button class="button button-primary" type="submit">Entrar</button></div>
+      </form>
+    </div>
+  </main>
+
+  <div id="app-shell" class="page-shell" hidden>
+    <aside class="sidebar" aria-label="Navegação principal">
+      <p class="nav-label">GERENCIAMENTO</p>
+      <nav class="main-nav">
+        <button class="nav-button is-active" type="button" data-view="orders" aria-current="page">
+          <span aria-hidden="true">▤</span> Ordens de serviço
+        </button>
+        <button class="nav-button" type="button" data-view="clients">
+          <span aria-hidden="true">♙</span> Clientes
+        </button>
+        <button class="nav-button" type="button" data-view="equipment">
+          <span aria-hidden="true">▣</span> Equipamentos
+        </button>
+        <button id="users-nav" class="nav-button admin-only" type="button" data-view="users" hidden>
+          <span aria-hidden="true">♙</span> Usuários
+        </button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">i</span>
+        <p>Os dados exibidos vêm diretamente da API FixFlow.</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div id="global-notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="view" id="view-orders" aria-labelledby="orders-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">ACOMPANHAMENTO</p>
+            <h1 id="orders-title">Ordens de serviço</h1>
+            <p class="subtitle">Acompanhe atendimentos e atualize o andamento de cada ordem.</p>
+          </div>
+          <button class="button button-primary" type="button" data-focus-form="order-form">＋ Nova ordem</button>
+        </div>
+
+        <div class="panel form-panel">
+          <div class="panel-heading">
+            <div><span class="step-number">1</span><h2>Nova ordem de serviço</h2></div>
+            <span class="panel-hint">Campos com * são obrigatórios</span>
+          </div>
+          <form id="order-form" class="form-grid">
+            <label class="field">
+              <span>Equipamento *</span>
+              <select name="id_equipamento" id="order-equipment" required>
+                <option value="">Carregando equipamentos…</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Técnico responsável</span>
+              <select name="id_tecnico" id="order-technician">
+                <option value="">Sem atribuição</option>
+              </select>
+            </label>
+            <label class="field field-wide">
+              <span>Descrição do problema *</span>
+              <textarea name="descricao_problema" rows="2" placeholder="Descreva o problema relatado" required></textarea>
+            </label>
+            <label class="field">
+              <span>Status inicial</span>
+              <select name="status">
+                <option>Aberta</option>
+                <option>Em diagnóstico</option>
+                <option>Concluída</option>
+              </select>
+              <small>Uma ordem não pode ser criada diretamente como cancelada.</small>
+            </label>
+            <label class="field">
+              <span>Valor estimado</span>
+              <input name="valor_estimado" type="number" min="0" step="0.01" value="0">
+            </label>
+            <div class="form-actions field-wide">
+              <p id="order-prerequisite" class="inline-hint" hidden>Cadastre um equipamento antes de abrir uma ordem.</p>
+              <button class="button button-primary" type="submit">Cadastrar ordem</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel list-panel">
+          <div class="panel-heading">
+            <div><span class="step-number step-muted">2</span><h2>Ordens cadastradas</h2></div>
+            <button class="button button-quiet button-small" type="button" data-refresh="orders">Atualizar lista</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>OS</th><th>Equipamento</th><th>Descrição</th><th>Status</th><th>Abertura</th><th></th></tr></thead>
+              <tbody id="orders-list"><tr><td colspan="6" class="empty-cell">Carregando ordens…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-clients" aria-labelledby="clients-title" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">CADASTROS</p>
+            <h1 id="clients-title">Clientes</h1>
+            <p class="subtitle">Cadastre clientes e consulte os contatos registrados.</p>
+          </div>
+        </div>
+        <div class="panel form-panel">
+          <div class="panel-heading"><div><span class="step-number">1</span><h2>Novo cliente</h2></div><span class="panel-hint">Nome e telefone são obrigatórios</span></div>
+          <form id="client-form" class="form-grid form-grid-three">
+            <label class="field"><span>Nome *</span><input name="nome" maxlength="120" autocomplete="name" required></label>
+            <label class="field"><span>Telefone *</span><input name="telefone" type="tel" maxlength="20" autocomplete="tel" required></label>
+            <label class="field"><span>E-mail</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+            <div class="form-actions field-wide"><button class="button button-primary" type="submit">Cadastrar cliente</button></div>
+          </form>
+        </div>
+        <div class="panel list-panel">
+          <div class="panel-heading"><div><span class="step-number step-muted">2</span><h2>Clientes cadastrados</h2></div><button class="button button-quiet button-small" type="button" data-refresh="clients">Atualizar lista</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Cadastro</th></tr></thead><tbody id="clients-list"><tr><td colspan="4" class="empty-cell">Carregando clientes…</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-equipment" aria-labelledby="equipment-title" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">CADASTROS</p>
+            <h1 id="equipment-title">Equipamentos</h1>
+            <p class="subtitle">Relacione equipamentos aos clientes para abrir ordens de serviço.</p>
+          </div>
+        </div>
+        <div class="panel form-panel">
+          <div class="panel-heading"><div><span class="step-number">1</span><h2>Novo equipamento</h2></div><span class="panel-hint">Cliente, tipo, marca e modelo são obrigatórios</span></div>
+          <form id="equipment-form" class="form-grid form-grid-three">
+            <label class="field"><span>Cliente *</span><select name="id_cliente" id="equipment-client" required><option value="">Carregando clientes…</option></select></label>
+            <label class="field"><span>Tipo *</span><input name="tipo" maxlength="80" placeholder="Notebook, celular…" required></label>
+            <label class="field"><span>Marca *</span><input name="marca" maxlength="80" required></label>
+            <label class="field"><span>Modelo *</span><input name="modelo" maxlength="100" required></label>
+            <label class="field"><span>Número de série</span><input name="numero_serie" maxlength="100"></label>
+            <label class="field"><span>Observações</span><input name="observacoes"></label>
+            <div class="form-actions field-wide"><p id="client-prerequisite" class="inline-hint" hidden>Cadastre um cliente antes de cadastrar um equipamento.</p><button class="button button-primary" type="submit">Cadastrar equipamento</button></div>
+          </form>
+        </div>
+        <div class="panel list-panel">
+          <div class="panel-heading"><div><span class="step-number step-muted">2</span><h2>Equipamentos cadastrados</h2></div><button class="button button-quiet button-small" type="button" data-refresh="equipment">Atualizar lista</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Equipamento</th><th>Cliente</th><th>Número de série</th><th>Cadastro</th></tr></thead><tbody id="equipment-list"><tr><td colspan="4" class="empty-cell">Carregando equipamentos…</td></tr></tbody></table></div>
+        </div>
+      </section>
+      <section class="view" id="view-users" aria-labelledby="users-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">ADMINISTRAÇÃO</p><h1 id="users-title">Usuários</h1><p class="subtitle">Crie e desative contas de acesso ao FixFlow.</p></div></div>
+        <div class="panel form-panel">
+          <div class="panel-heading"><div><span class="step-number">1</span><h2>Novo usuário</h2></div><span class="panel-hint">Senha com pelo menos 12 caracteres</span></div>
+          <form id="user-form" class="form-grid form-grid-three">
+            <label class="field"><span>Nome *</span><input name="nome" maxlength="120" required></label>
+            <label class="field"><span>E-mail *</span><input name="email" type="email" maxlength="120" required></label>
+            <label class="field"><span id="user-password-label">Senha *</span><input id="user-password" name="senha" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+            <label class="field"><span>Perfil *</span><select name="perfil"><option value="funcionario">Funcionário</option><option value="admin">Administrador</option></select></label>
+            <div class="form-actions field-wide">
+              <button id="user-form-cancel" class="button button-quiet" type="button" hidden>Cancelar edição</button>
+              <button class="button button-primary" type="submit">Criar usuário</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel list-panel"><div class="panel-heading"><div><span class="step-number step-muted">2</span><h2>Contas cadastradas</h2></div><button class="button button-quiet button-small" type="button" data-refresh="users">Atualizar lista</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Estado</th><th>Ações</th></tr></thead><tbody id="users-list"><tr><td colspan="5" class="empty-cell">Carregando usuários…</td></tr></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="order-dialog" class="order-dialog" aria-labelledby="detail-title">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">DETALHES DA ORDEM</p><h2 id="detail-title">Ordem de serviço</h2></div>
+      <button class="icon-button" type="button" data-close-dialog aria-label="Fechar detalhes">×</button>
+    </div>
+    <p id="detail-meta" class="dialog-meta"></p>
+    <div id="detail-notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <form id="order-update-form" class="form-grid">
+      <label class="field"><span>Equipamento *</span><select name="id_equipamento" id="detail-equipment" required></select></label>
+      <label class="field"><span>Técnico responsável</span><select name="id_tecnico" id="detail-technician"><option value="">Sem atribuição</option></select></label>
+      <label class="field field-wide"><span>Descrição do problema *</span><textarea name="descricao_problema" rows="2" required></textarea></label>
+      <label class="field"><span>Status</span><select name="status" id="detail-status"></select><small id="status-help"></small></label>
+      <label class="field"><span>Valor estimado</span><input name="valor_estimado" type="number" min="0" step="0.01" required></label>
+      <label class="field"><span>Diagnóstico</span><textarea name="diagnostico" rows="2"></textarea></label>
+      <label class="field"><span>Solução</span><textarea name="solucao" rows="2"></textarea></label>
+      <label class="field field-wide"><span>Observação do histórico</span><input name="observacao" placeholder="Usada quando o status mudar"></label>
+      <div class="form-actions field-wide"><button id="order-update-submit" class="button button-primary" type="submit">Salvar alterações</button></div>
+    </form>
+    <section id="cancel-section" class="cancel-section" aria-labelledby="cancel-title" hidden>
+      <div class="cancel-copy"><h3 id="cancel-title">Cancelar ordem</h3><p>Disponível para ordens abertas ou em diagnóstico. O motivo ficará registrado no histórico.</p></div>
+      <form id="cancel-form" class="cancel-form">
+        <label class="field"><span>Motivo do cancelamento *</span><textarea name="motivo" rows="2" required></textarea></label>
+        <button class="button button-danger" type="submit">Cancelar OS</button>
+      </form>
+    </section>
+    <section class="history-section" aria-labelledby="history-title">
+      <div class="panel-heading"><div><span class="step-number step-muted">H</span><h3 id="history-title">Histórico</h3></div></div>
+      <ol id="order-history" class="history-list"><li class="empty-history">Carregando histórico…</li></ol>
+    </section>
+  </dialog>
+
+  <footer class="footer"><span>FixFlow</span><span>Interface de treinamento · dados carregados pela API</span></footer>
+</body>
+</html>

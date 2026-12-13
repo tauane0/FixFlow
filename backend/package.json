@@ -1,0 +1,23 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/authController.test.js test/authRoutes.test.js test/frontendAuthClient.test.js test/loginRateLimit.test.js test/clientesController.test.js test/idempotenciaOrdemServico.test.js test/inputValidationControllers.test.js test/mysqlSessionStore.test.js test/mysqlSessionStore.integration.test.js test/ordensServicoController.test.js test/ordensServicoTransactions.test.js test/putAffectedRows.test.js test/requestValidation.test.js",
+    "test:ordens-servico": "node --test test/ordensServicoController.test.js test/ordensServicoTransactions.test.js test/idempotenciaOrdemServico.test.js",
+    "test:integration": "node --test test/integration/ordensServico.integration.test.js test/integration/putAffectedRows.integration.test.js test/integration/idempotenciaMigration.integration.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "argon2": "0.45.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "1.19.0",
+    "mysql2": "^3.26.0"
+  }
+}
